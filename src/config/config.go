@@ -112,6 +112,7 @@ func (this *appConfig) checkAndFix() {
 	}
 	if this.SaveDir == "" {
 		this.SaveDir, _ = os.Getwd()
+		this.SaveDir = strings.TrimSpace(this.SaveDir)
 	}
 }
 

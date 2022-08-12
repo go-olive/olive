@@ -178,19 +178,7 @@ func (r *recorder) record() error {
 		"rn": roomName,
 	}).Info("record start")
 
-	// generate save dir
 	saveDir := r.show.GetSaveDir()
-	if saveDirTmpl, err := template.New("user_defined_filename").Funcs(util.NameFuncMap).Parse(r.show.GetOutTmpl()); err != nil {
-		l.Logger.Error(err)
-	} else {
-		buf := new(bytes.Buffer)
-		if err := saveDirTmpl.Execute(buf, info); err != nil {
-			l.Logger.Error(err)
-		} else {
-			saveDir = buf.String()
-		}
-	}
-
 	if err := os.MkdirAll(saveDir, os.ModePerm); err != nil {
 		l.Logger.WithFields(logrus.Fields{
 			"pf": r.show.GetPlatform(),

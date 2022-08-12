@@ -157,28 +157,35 @@ func (s *show) GetParser() string {
 	return s.Parser
 }
 
+// GetSaveDir generate save dir
 func (s *show) GetSaveDir() string {
 	defaultSaveDir, _ := os.Getwd()
-	saveDir := strings.TrimSpace(s.SaveDir)
+	defaultSaveDir = strings.TrimSpace(s.SaveDir)
 
-	if saveDir == "" {
-		return defaultSaveDir
+	roomName, _ := s.RoomName()
+	// generate template info
+	info := &struct {
+		StreamerName string
+		RoomName     string
+		SiteName     string
+	}{
+		StreamerName: s.GetStreamerName(),
+		RoomName:     roomName,
+		SiteName:     s.SiteName(),
 	}
 
-	tmpl, err := template.New("user_defined_savedir_tmpl").Funcs(util.NameFuncMap).Parse(saveDir)
+	tmpl, err := template.New("user_defined_savedir_tmpl").Funcs(util.NameFuncMap).Parse(s.SaveDir)
 	if err != nil {
 		l.Logger.Error(err)
 		return defaultSaveDir
 	}
 	buf := new(bytes.Buffer)
-	if err := tmpl.Execute(buf, nil); err != nil {
+	if err := tmpl.Execute(buf, info); err != nil {
 		l.Logger.Error(err)
 		return defaultSaveDir
-	} else {
-		saveDir = buf.String()
 	}
 
-	return saveDir
+	return buf.String()
 }
 
 func (s *show) GetPostCmds() []*exec.Cmd {
