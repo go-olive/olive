@@ -143,22 +143,22 @@ func (r *recorder) record() error {
 
 	roomName, _ := r.show.RoomName()
 
+	// generate template info
 	info := &struct {
 		StreamerName string
 		RoomName     string
+		SiteName     string
 	}{
 		StreamerName: r.show.GetStreamerName(),
 		RoomName:     roomName,
+		SiteName:     r.show.SiteName(),
 	}
 
-	tmpl := defaultOutTmpl
-	if r.show.GetOutTmpl() != "" {
-		_tmpl, err := template.New("user_defined_filename").Funcs(util.NameFuncMap).Parse(r.show.GetOutTmpl())
-		if err == nil {
-			tmpl = _tmpl
-		} else {
-			l.Logger.Error(err)
-		}
+	// generate file name
+	tmpl, err := template.New("user_defined_filename").Funcs(util.NameFuncMap).Parse(r.show.GetOutTmpl())
+	if err != nil {
+		l.Logger.Error(err)
+		tmpl = defaultOutTmpl
 	}
 
 	buf := new(bytes.Buffer)
@@ -178,7 +178,19 @@ func (r *recorder) record() error {
 		"rn": roomName,
 	}).Info("record start")
 
+	// generate save dir
 	saveDir := r.show.GetSaveDir()
+	if saveDirTmpl, err := template.New("user_defined_filename").Funcs(util.NameFuncMap).Parse(r.show.GetOutTmpl()); err != nil {
+		l.Logger.Error(err)
+	} else {
+		buf := new(bytes.Buffer)
+		if err := saveDirTmpl.Execute(buf, info); err != nil {
+			l.Logger.Error(err)
+		} else {
+			saveDir = buf.String()
+		}
+	}
+
 	if err := os.MkdirAll(saveDir, os.ModePerm); err != nil {
 		l.Logger.WithFields(logrus.Fields{
 			"pf": r.show.GetPlatform(),
@@ -201,7 +213,7 @@ func (r *recorder) record() error {
 	r.startTime = time.Now()
 	r.out = out
 
-	err := r.parser.Parse(streamUrl, out)
+	err = r.parser.Parse(streamUrl, out)
 
 	l.Logger.WithFields(logrus.Fields{
 		"pf": r.show.GetPlatform(),
