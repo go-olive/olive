@@ -72,6 +72,8 @@ Add config `OutTmpl`
 
 - Stream Title: `{{ .RoomName }}`
 
+- Site Name: `{{ .SiteName }}`
+
 ```toml
 [[Shows]]
 Platform = "bilibili"
@@ -84,6 +86,8 @@ OutTmpl = "[{{ now | date \"2006-01-02 15-04-05\"}}][{{ .StreamerName }}][{{ .Ro
 ### Custom video save location
 
 Add config `SaveDir`
+
+> The template vars in file name can be used in here as well.
 
 ```toml
 [[Shows]]

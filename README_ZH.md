@@ -72,6 +72,8 @@ StreamerName = "old-tomato"
 
 - 直播标题: `{{ .RoomName }}`
 
+- 直播平台: `{{ .SiteName }}`
+
 ```toml
 [[Shows]]
 Platform = "bilibili"
@@ -84,6 +86,8 @@ OutTmpl = "[{{ now | date \"2006-01-02 15-04-05\"}}][{{ .StreamerName }}][{{ .Ro
 ### 定制文件保存位置
 
 新增配置项 `SaveDir`
+
+> 文件名称中的`tmpl变量`，如主播名称、直播平台等也可以在这里使用
 
 ```toml
 [[Shows]]
