@@ -237,6 +237,11 @@ OutTmpl = "[{{ .StreamerName }}][{{ now | date \"2006-01-02 15-04-05\"}}]"
 A config file with every feature involved.
 
 ```toml
+# global OutTmpl (can be overwritten by show's OutTmpl)
+OutTmpl = "[{{ now | date \"2006-01-02 15-04-05\"}}][{{ .RoomName }}]"
+# global SaveDir (absolute path, can be overwritten by show's OutTmpl
+SaveDir = "/Users/luxcgo/olive/{{ .SiteName }}/{{ .StreamerName }}/"
+
 [[Envs]]
 Key = "https_proxy"
 Value = "http://127.0.0.1:7890"
