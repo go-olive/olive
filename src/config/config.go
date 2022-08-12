@@ -19,7 +19,7 @@ import (
 )
 
 var (
-	AppVersion = "v0.3.3"
+	AppVersion = "v0.3.3-src"
 	APP        = &appConfig{}
 	defaultAPP = &appConfig{
 		OutTmpl: `[{{ .StreamerName }}][{{ .RoomName }}][{{ now | date "2006-01-02 15-04-05"}}].flv`,
