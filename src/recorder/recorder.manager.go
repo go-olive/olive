@@ -2,9 +2,11 @@ package recorder
 
 import (
 	"errors"
+	"os"
 	"sync"
 	"time"
 
+	"github.com/coocood/freecache"
 	"github.com/go-olive/olive/src/config"
 	"github.com/go-olive/olive/src/engine"
 	l "github.com/go-olive/olive/src/log"
@@ -91,6 +93,57 @@ func (m *Manager) Split() {
 						"pf": r.Show().GetPlatform(),
 						"id": r.Show().GetRoomID(),
 					}).Info("restart by split program")
+					r.Show().RestartRecorder()
+				}
+			}
+		}
+	}
+}
+
+func (m *Manager) MonitorParserStatus() {
+	isValid := false
+	for _, r := range config.APP.Shows {
+		if r.Parser != "flv" {
+			isValid = true
+			break
+		}
+	}
+	if !isValid {
+		return
+	}
+
+	l.Logger.Info("parser-monitor program starts...")
+
+	const cacheSize = 1024
+	cache := freecache.NewCache(cacheSize)
+	expire := 2 * config.APP.ParserMonitorRestSeconds
+
+	t := time.NewTicker(time.Second * time.Duration(config.APP.ParserMonitorRestSeconds))
+	defer t.Stop()
+
+	for {
+		select {
+		case <-m.stop:
+			return
+		case <-t.C:
+			for _, r := range m.savers {
+				fi, err := os.Stat(r.Out())
+				if err != nil {
+					continue
+				}
+				curSize := fi.Size()
+
+				preSize, err := cache.Get(r.Out())
+				if err != nil {
+					cache.Set(r.Out(), curSize, expire)
+					continue
+				}
+
+				if curSize <= preSize {
+					l.Logger.WithFields(logrus.Fields{
+						"pf": r.Show().GetPlatform(),
+						"id": r.Show().GetRoomID(),
+					}).Info("restart by parser-monitor program")
 					r.Show().RestartRecorder()
 				}
 			}
