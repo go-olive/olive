@@ -3,6 +3,7 @@ package recorder
 import (
 	"errors"
 	"os"
+	"strconv"
 	"sync"
 	"time"
 
@@ -116,7 +117,7 @@ func (m *Manager) MonitorParserStatus() {
 
 	const cacheSize = 1024
 	cache := freecache.NewCache(cacheSize)
-	expire := 2 * config.APP.ParserMonitorRestSeconds
+	expire := config.APP.ParserMonitorRestSeconds + 1
 
 	t := time.NewTicker(time.Second * time.Duration(config.APP.ParserMonitorRestSeconds))
 	defer t.Stop()
@@ -126,6 +127,15 @@ func (m *Manager) MonitorParserStatus() {
 		case <-m.stop:
 			return
 		case <-t.C:
+
+			// l.Logger.Debug("---------------------")
+			// l.Logger.Debugf("EntryCount = %d", cache.EntryCount())
+			// iter := cache.NewIterator()
+			// for entry := iter.Next(); entry != nil; entry = iter.Next() {
+			// 	l.Logger.Debugf("key = %s, val = %s", entry.Key, entry.Value)
+			// }
+			// l.Logger.Debug("---------------------")
+
 			for _, r := range m.savers {
 				fi, err := os.Stat(r.Out())
 				if err != nil {
@@ -133,19 +143,33 @@ func (m *Manager) MonitorParserStatus() {
 				}
 				curSize := fi.Size()
 
-				preSize, err := cache.Get(r.Out())
-				if err != nil {
-					cache.Set(r.Out(), curSize, expire)
-					continue
-				}
+				func() {
+					defer func() {
+						cache.Set([]byte(r.Out()), []byte(strconv.FormatInt(curSize, 10)), int(expire))
+					}()
 
-				if curSize <= preSize {
-					l.Logger.WithFields(logrus.Fields{
-						"pf": r.Show().GetPlatform(),
-						"id": r.Show().GetRoomID(),
-					}).Info("restart by parser-monitor program")
-					r.Show().RestartRecorder()
-				}
+					preSizeBytes, err := cache.Peek([]byte(r.Out()))
+					if err != nil {
+						// l.Logger.Error(err)
+						return
+					}
+
+					preSize, err := strconv.ParseInt(string(preSizeBytes), 10, 64)
+					if err != nil {
+						l.Logger.Error(err)
+						return
+					}
+
+					if curSize <= preSize {
+						l.Logger.WithFields(logrus.Fields{
+							"pf": r.Show().GetPlatform(),
+							"id": r.Show().GetRoomID(),
+						}).Info("restart by parser-monitor program")
+						r.Show().RestartRecorder()
+					}
+					return
+				}()
+
 			}
 		}
 	}
