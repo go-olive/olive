@@ -17,6 +17,8 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
+var errGameSkipped = errors.New("game stream skipped")
+
 type Recorder interface {
 	Start() error
 	Stop()
@@ -99,6 +101,9 @@ func (r *recorder) record() error {
 
 	var out string
 	defer func() {
+		if out == "" {
+			return
+		}
 		fi, err := os.Stat(out)
 		if err != nil {
 			r.log.Errorf("rm small file failed(stat): %+v", err)
@@ -125,6 +130,13 @@ func (r *recorder) record() error {
 			"id": r.bout.GetRoomID(),
 		}).Errorf("snap failed, %s", err.Error())
 		return err
+	}
+	if r.bout.SkipGame() {
+		r.log.WithFields(logrus.Fields{
+			"pf": r.bout.GetPlatform(),
+			"id": r.bout.GetRoomID(),
+		}).Info("game stream skipped")
+		return errGameSkipped
 	}
 	streamURL, ok := r.bout.StreamURL()
 	if !ok {

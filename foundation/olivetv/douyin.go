@@ -85,6 +85,7 @@ func (this *douyin) set(tv *TV) error {
 	// 设置房间信息（无论是否开播）
 	tv.roomName = gjson.Get(text, "title").String()
 	tv.streamerName = gjson.Get(text, "owner.nickname").String()
+	tv.game = isDouyinGame(text)
 
 	// 抖音 status == 2 代表是开播的状态
 	if gjson.Get(text, "status").String() != "2" {
@@ -104,6 +105,10 @@ func (this *douyin) set(tv *TV) error {
 	tv.roomOn = true
 
 	return nil
+}
+
+func isDouyinGame(roomData string) bool {
+	return gjson.Get(roomData, "game_data.game_tag_info.is_game").Int() == 1
 }
 
 func (this *douyin) ttwid() (string, error) {

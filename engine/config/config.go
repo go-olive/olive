@@ -47,6 +47,7 @@ type Config struct {
 	CommanderPoolSize        uint
 	ParserMonitorRestSeconds uint
 	PostCmdsRetryCount       int
+	RecordGame               bool
 
 	// tv
 	DouyinCookie   string
@@ -82,6 +83,7 @@ type Bout interface {
 	GetParser() string
 	GetPostCmds() []*exec.Cmd
 	SatisfySplitRule(time.Time, string) bool
+	SkipGame() bool
 
 	// show events
 	AddMonitor() error

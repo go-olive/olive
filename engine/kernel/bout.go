@@ -229,6 +229,12 @@ func (b *bout) SatisfySplitRule(startTime time.Time, out string) bool {
 	return sr.Satisfy(startTime, out)
 }
 
+func (b *bout) SkipGame() bool {
+	b.Refresh()
+
+	return b.IsGame() && !b.cfg.RecordGame
+}
+
 func (b *bout) AddMonitor() error {
 	b.Refresh()
 

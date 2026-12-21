@@ -40,6 +40,8 @@ type monitor struct {
 	cfg *config.Config
 
 	roomOn bool
+
+	gameSkipped bool
 }
 
 func (m *monitor) Start() error {
@@ -81,6 +83,18 @@ func (m *monitor) refresh() {
 		return
 	}
 	_, roomOn := m.bout.StreamURL()
+	if roomOn && m.bout.SkipGame() {
+		if !m.gameSkipped {
+			m.log.WithFields(logrus.Fields{
+				"pf": m.bout.GetPlatform(),
+				"id": m.bout.GetRoomID(),
+			}).Info("game stream skipped")
+			m.gameSkipped = true
+		}
+		roomOn = false
+	} else {
+		m.gameSkipped = false
+	}
 	defer func() {
 		m.roomOn = roomOn
 	}()
