@@ -86,6 +86,7 @@ type Info struct {
 	roomOn       bool
 	roomName     string
 	streamerName string
+	game         bool
 }
 
 // Snap takes the latest snapshot of the streamer info that could be retrieved individually.
@@ -150,6 +151,13 @@ func (tv *TV) StreamerName() (string, bool) {
 		return "", false
 	}
 	return tv.streamerName, tv.streamerName != EmptyStreamerName
+}
+
+func (tv *TV) IsGame() bool {
+	if tv == nil || tv.Info == nil {
+		return false
+	}
+	return tv.game
 }
 
 func (tv *TV) String() string {

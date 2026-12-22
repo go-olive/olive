@@ -37,6 +37,10 @@ Get **olive** to work simply by passing the live url.
 $ olive run -u https://www.huya.com/518512
 ```
 
+## Game Streams
+
+Game streams are skipped by default (currently detected on Douyin via the room's `game_data.game_tag_info.is_game` flag). To record game streams as well, set `RecordGame = true` in `config.toml`, or set `"RecordGame": true` in the `core_config` JSON used by `olive server`.
+
 ## Usage
 
 ```sh
