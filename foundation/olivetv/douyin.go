@@ -108,7 +108,10 @@ func (this *douyin) set(tv *TV) error {
 }
 
 func isDouyinGame(roomData string) bool {
-	return gjson.Get(roomData, "game_data.game_tag_info.is_game").Int() == 1
+	if gjson.Get(roomData, "game_data.game_tag_info.is_game").Int() == 1 {
+		return true
+	}
+	return strings.Contains(gjson.Get(roomData, "stream_url").Raw, "/thirdgame/")
 }
 
 func (this *douyin) ttwid() (string, error) {

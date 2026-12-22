@@ -23,6 +23,11 @@ func TestIsDouyinGame(t *testing.T) {
 			data: `{"title":"聊天"}`,
 			want: false,
 		},
+		{
+			name: "thirdgame stream url fallback",
+			data: `{"stream_url":{"flv_pull_url":{"FULL_HD1":"http://pull-flv.douyincdn.com/thirdgame/stream-or4.flv"}}}`,
+			want: true,
+		},
 	}
 
 	for _, tt := range tests {
